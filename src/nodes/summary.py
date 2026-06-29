@@ -1,3 +1,5 @@
+import json
+
 from datetime import datetime
 from loguru import logger
 
@@ -43,9 +45,19 @@ def summary_node(state: QueryState) -> dict:
             "result": str(result_data),
         })
         logger.info(f"[Summary] Summary: {result.get('summary', '')}...")
+
+        show_details = result.get("sub_query_show_detail", [])
+        # LLM may return sub_query_show_detail as a JSON string rather than parsed objects
+        if isinstance(show_details, str):
+            try:
+                show_details = json.loads(show_details)
+            except json.JSONDecodeError:
+                logger.warning("[Summary] Failed to parse sub_query_show_detail as JSON")
+                show_details = []
+
         return {
             "summary": result.get("summary", ""),
-            "show_details": list(result.get("sub_query_show_detail", [])),
+            "show_details": show_details,
         }
     except Exception as e:
         logger.error(f"[Summary] Error: {e}")

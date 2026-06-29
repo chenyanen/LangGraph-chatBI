@@ -101,6 +101,10 @@ test_query.py
 *.bak
 *.backup
 
+# Runtime data (do not track)
+data/history.db
+data/neo4j/
+
 # Large files
 *.tar.gz
 *.zip

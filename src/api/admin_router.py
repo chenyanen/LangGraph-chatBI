@@ -807,11 +807,27 @@ async def test_db():
 async def test_llm():
     import httpx
     settings = get_settings()
+    base = settings.llm_base_url.rstrip("/")
+    api_key = settings.llm_api_key or ""
+
+    headers = {}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            resp = await client.get(f"{settings.llm_base_url}/models")
+            # Try /models endpoint (OpenAI-compatible)
+            resp = await client.get(f"{base}/models", headers=headers)
             if resp.status_code == 200:
                 return {"ok": True, "message": "LLM 连接正常"}
+
+            # If /models didn't work, the server may still be reachable
+            # (Anthropic-compatible APIs don't have /models)
+            # Check if the server itself is reachable
+            resp = await client.get(base, headers=headers)
+            if resp.status_code < 500:
+                return {"ok": True, "message": "LLM 连接正常"}
+
             raise HTTPException(500, f"LLM 返回状态码 {resp.status_code}")
     except httpx.ConnectError as e:
         raise HTTPException(500, f"LLM 连接失败: {e}")
