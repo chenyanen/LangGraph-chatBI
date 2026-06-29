@@ -1,0 +1,33 @@
+- name: 站点设施覆盖率
+  description: 拥有至少一个可用设施的站点占总开通站点的百分比
+  formula: '{拥有设施站点数} / {已开通站点数} * 100'
+  dependencies:
+  - 拥有设施站点数
+  - 已开通站点数
+  unit: '%'
+  dimensions:
+  - line_id
+- name: 出口地标关联率
+  description: 拥有至少一个有效地标的出口占总有效出口的百分比
+  formula: '{拥有地标出口数} / {有效出口数量} * 100'
+  dependencies:
+  - 拥有地标出口数
+  - 有效出口数量
+  unit: '%'
+  dimensions:
+  - station_id
+- name: 推荐设施占比
+  description: 推荐设施数量占可用设施分类总数的百分比
+  formula: '{推荐设施数量} / {可用设施分类总数} * 100'
+  dependencies:
+  - 推荐设施数量
+  - 可用设施分类总数
+  unit: '%'
+  dimensions: []
+- name: 平均票价区间
+  description: 平均票价所处的价格区间（低、中、高）
+  formula: CASE WHEN {平均票价} < 5 THEN '低' WHEN {平均票价} < 10 THEN '中' ELSE '高' END
+  dependencies:
+  - 平均票价
+  unit: 区间
+  dimensions: []

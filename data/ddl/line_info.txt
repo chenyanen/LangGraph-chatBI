@@ -1,0 +1,15 @@
+CREATE TABLE `line_info`  (
+  `line_id` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '线路名id',
+  `line_name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '线路名',
+  `line_color` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '线路颜色',
+  `alias_not_show` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '线路别名，自用',
+  `alias_show` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '线路别名，可见',
+  `delete_status` int(0) NULL DEFAULT NULL COMMENT '删除状态',
+  `open_status` int(0) NULL DEFAULT NULL COMMENT '链路状态，“1”表示开通，“0”表示未开通。',
+  `open_time` datetime(0) NULL DEFAULT NULL COMMENT '开通时间',
+  `create_time` datetime(0) NULL DEFAULT NULL COMMENT '创建时间',
+  `update_time` datetime(0) NULL DEFAULT NULL COMMENT '更新时间',
+  `create_by_who` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '由谁创建',
+  `update_by_who` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '由谁更新',
+  PRIMARY KEY (`line_name`, `line_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;

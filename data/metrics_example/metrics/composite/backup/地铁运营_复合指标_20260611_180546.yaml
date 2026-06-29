@@ -1,0 +1,36 @@
+- name: 设施覆盖率
+  description: 已开通站点中拥有可用设施的站点占比
+  formula: '{有设施站点数} / {已开通站点数} * 100'
+  dependencies:
+  - 有设施站点数
+  - 已开通站点数
+  unit: '%'
+  dimensions:
+  - line_id
+- name: 推荐设施占比
+  description: 推荐设施数占总设施数的百分比
+  formula: '{推荐设施数} / {总设施数} * 100'
+  dependencies:
+  - 推荐设施数
+  - 总设施数
+  unit: '%'
+  dimensions:
+  - parent_id
+- name: 平均出口密度
+  description: 每个站点平均拥有的出口数量
+  formula: '{总出口数} / {已开通站点数}'
+  dependencies:
+  - 总出口数
+  - 已开通站点数
+  unit: 个/站
+  dimensions:
+  - line_id
+- name: 地标出口比
+  description: 每个出口平均关联的地标数量
+  formula: '{周边地标数} / {站点出口数}'
+  dependencies:
+  - 周边地标数
+  - 站点出口数
+  unit: 个/出口
+  dimensions:
+  - station_id

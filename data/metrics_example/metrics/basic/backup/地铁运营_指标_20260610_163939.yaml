@@ -1,0 +1,88 @@
+- name: 已开通线路数
+  description: 当前处于开通运营状态的地铁线路总数
+  table: line_info
+  formula: COUNT(DISTINCT line_id)
+  conditions:
+  - delete_status = 0
+  - open_status = 1
+  unit: 条
+  dimensions: []
+- name: 已开通站点数
+  description: 当前处于开通运营状态的地铁站点总数（物理站点去重）
+  table: station_base_info
+  formula: COUNT(DISTINCT station_id)
+  conditions:
+  - delete_status = 0
+  - open_status = 1
+  unit: 个
+  dimensions: []
+- name: 已开通出口数
+  description: 当前处于开通状态的地铁站点出口总数
+  table: exit_info
+  formula: COUNT(*)
+  conditions:
+  - delete_status = '0'
+  unit: 个
+  dimensions:
+  - station_id
+- name: 已开通设施数
+  description: 当前处于使用状态的地铁站点内设施数量
+  table: facility_info
+  formula: COUNT(*)
+  conditions:
+  - delete_status = 0
+  - open_status = 1
+  unit: 个
+  dimensions:
+  - station_id
+  - category_id
+- name: 推荐设施数
+  description: 被标记为推荐的设施数量
+  table: category_info
+  formula: COUNT(DISTINCT category_id)
+  conditions:
+  - delete_status = 0
+  - open_status = 1
+  - if_recommend = 1
+  unit: 个
+  dimensions: []
+- name: 站点平均出口数
+  description: 每个站点平均拥有的出口数量
+  table: exit_info
+  formula: COUNT(*) / COUNT(DISTINCT station_id)
+  conditions:
+  - delete_status = '0'
+  unit: 个
+  dimensions: []
+- name: 站点平均设施数
+  description: 每个站点平均拥有的设施数量
+  table: facility_info
+  formula: COUNT(*) / COUNT(DISTINCT station_id)
+  conditions:
+  - delete_status = 0
+  - open_status = 1
+  unit: 个
+  dimensions: []
+- name: 站点平均地标数
+  description: 每个站点平均关联的地标数量
+  table: landmark_info
+  formula: COUNT(*) / COUNT(DISTINCT station_id)
+  conditions: []
+  unit: 个
+  dimensions: []
+- name: 平均票价
+  description: 所有站点间票价的平均值
+  table: ticket_price_info
+  formula: AVG(price)
+  conditions:
+  - price >= 0
+  unit: 元
+  dimensions: []
+- name: 最高票价
+  description: 所有站点间票价中的最高值
+  table: ticket_price_info
+  formula: MAX(price)
+  conditions:
+  - price >= 0
+  unit: 元
+  dimensions: []

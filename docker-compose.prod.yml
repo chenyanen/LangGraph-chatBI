@@ -1,0 +1,77 @@
+# 生产环境 docker-compose（离线部署，使用预构建镜像）
+networks:
+  iqs-net:
+    driver: bridge
+
+services:
+  # ── Redis ──────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: iqs-redis
+    restart: always
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - iqs-net
+
+  # ── Neo4j ──────────────────────────────────────────────
+  neo4j:
+    image: neo4j:2026.04.0-community
+    container_name: iqs-neo4j
+    privileged: true
+    restart: always
+    environment:
+      NEO4J_AUTH: neo4j/neo4j123456
+      NEO4J_PLUGINS: '[]'
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:17474:7474"
+      - "127.0.0.1:17687:7687"
+    volumes:
+      - ./data/neo4j:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p neo4j123456 'RETURN 1'"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - iqs-net
+
+  # ── IQS Application ────────────────────────────────────
+  app:
+    image: iqs-app:latest
+    container_name: iqs-app
+    restart: always
+    network_mode: host
+    security_opt:
+      - seccomp=unconfined
+    environment:
+      TZ: Asia/Shanghai
+      REDIS_HOST: 127.0.0.1
+      NEO4J_URI: bolt://127.0.0.1:17687
+      APP_PORT: 18080
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ./prompts:/app/prompts
+      - ./data:/app/data
+      - ./.env:/app/.env
+    depends_on:
+      - redis
+      - neo4j
+    command: ["python", "run.py"]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "10"
+
+volumes:
+  redis-data:

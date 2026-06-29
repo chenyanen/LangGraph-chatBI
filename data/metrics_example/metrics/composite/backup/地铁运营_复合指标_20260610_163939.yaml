@@ -1,0 +1,32 @@
+- name: 站点设施覆盖率
+  description: 拥有至少一个已开通设施的站点占总已开通站点的百分比
+  formula: COUNT(DISTINCT CASE WHEN f.open_status = 1 THEN f.station_id END) / COUNT(DISTINCT
+    s.station_id) * 100
+  dependencies:
+  - 已开通站点数
+  unit: '%'
+  dimensions: []
+- name: 站点出口覆盖率
+  description: 拥有至少一个有效出口的站点占总已开通站点的百分比
+  formula: COUNT(DISTINCT CASE WHEN e.delete_status = '0' THEN e.station_id END) /
+    COUNT(DISTINCT s.station_id) * 100
+  dependencies:
+  - 已开通站点数
+  unit: '%'
+  dimensions: []
+- name: 推荐设施占比
+  description: 推荐设施数占已开通设施数的百分比
+  formula: '{推荐设施数} / {已开通设施数} * 100'
+  dependencies:
+  - 推荐设施数
+  - 已开通设施数
+  unit: '%'
+  dimensions: []
+- name: 线路站点密度
+  description: 平均每条已开通线路包含的站点数量
+  formula: '{已开通站点数} / {已开通线路数}'
+  dependencies:
+  - 已开通站点数
+  - 已开通线路数
+  unit: 个/条
+  dimensions: []

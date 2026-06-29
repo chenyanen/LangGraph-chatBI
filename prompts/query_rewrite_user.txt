@@ -1,0 +1,8 @@
+### 历史对话：
+{history}
+
+### 最近一轮的完整问题（已改写）：
+{last_rewritten_query}
+
+### 当前提问：
+{query}

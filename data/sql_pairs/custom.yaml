@@ -1,0 +1,14 @@
+- question: 苏元附近有什么景点地标？
+  template_sql: "SELECT\n    l.landmark_name AS `地标名称`,\n    l.which_exit AS `靠近出口`,\n\
+    \    l.arrival_way AS `步行指引`,\n    l.distance AS `步行距离(米)`,\n    l.alias_show\
+    \ AS `地标别名`\nFROM\n    landmark_info l\nINNER JOIN station_base_info s ON l.station_id\
+    \ = s.station_id\nWHERE\n    (s.station_name = '苏元' OR s.alias_show = '苏元' OR\
+    \ s.alias_not_show = '苏元')\n    AND l.delete_status = 0\n    AND l.open_status\
+    \ = 1\n    AND s.delete_status = 0\n    AND s.open_status = 1\nORDER BY\n    l.distance\
+    \ ASC\nLIMIT 20;"
+- question: 哪些站点有自动照相机
+  template_sql: "SELECT\n\tDISTINCT s.station_id,\n\ts.station_name,\n\ts.line_name,\n\
+    \tf.position\nFROM\n\tfacility_info f\nINNER JOIN station_base_info s ON f.station_id\
+    \ = s.station_id\nINNER JOIN category_info ci ON f.category_id = ci.category_id\
+    \ \nWHERE\n\tci.name LIKE '%自动照相机%'\n\tAND f.delete_status = 0\n\tAND s.delete_status\
+    \ = 0\n\tAND s.open_status = 1"

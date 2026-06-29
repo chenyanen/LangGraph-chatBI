@@ -1,0 +1,100 @@
+networks:
+  iqs-net:
+    driver: bridge
+
+services:
+  # ── Redis ──────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: iqs-redis
+    restart: always
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - iqs-net
+
+  # ── Neo4j ──────────────────────────────────────────────
+  neo4j:
+    # image: neo4j:5-community
+    image: neo4j:2026.04.0-community
+    container_name: iqs-neo4j
+    restart: always
+    user: root
+    environment:
+      NEO4J_AUTH: neo4j/neo4j123456
+      NEO4J_PLUGINS: '[]'
+      TZ: Asia/Shanghai
+    ports:
+      - "17474:7474"
+      - "17687:7687"
+    volumes:
+      - ./data/neo4j:/data:z
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p neo4j123456 'RETURN 1'"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - iqs-net
+
+  # ── Robert-NER Embedding Service ─────────────────────
+  embedding:
+    image: embedding
+    container_name: iqs-embedding-1
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+    networks:
+      - iqs-net
+
+  # ── IQS Application ────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: iqs-app
+    restart: always
+    cap_add:
+      - SYS_NICE
+    environment:
+      TZ: Asia/Shanghai
+      # Docker-specific network settings (override .env for container networking)
+      MYSQL_HOST: host.docker.internal
+      REDIS_HOST: redis
+      NEO4J_URI: bolt://neo4j:7687
+      ROBERT_NER_SERVICE_URL: http://embedding:8000
+      APP_PORT: 8080
+      OPENBLAS_NUM_THREADS: "1"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./prompts:/app/prompts
+      - ./data:/app/data
+      - ./.env:/app/.env
+      - ./src:/app/src
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      embedding:
+        condition: service_started
+    command: ["python", "run.py"]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "10"
+    networks:
+      - iqs-net
+
+volumes:
+  redis-data:

@@ -1,0 +1,26 @@
+# 当前时间
+{current_date}
+
+# 数据输入
+1. 用户问题
+{query}
+
+2. 提取实体
+{entity}
+
+3. 转模板问题
+{create_query}
+
+# 检索知识
+1. SQL模板示例（按相关度排序，优先参考前面的示例）：
+{sql_pairs}
+
+2. 数据库表结构及关联关系（图谱检索结果）：
+{graph_context}
+
+# 历史错误
+生成sql时要考虑历史错误，并避免错误。
+1. 站点查询时，换乘站可能属于多条线路，注意使用 DISTINCT 去重，避免重复计算；
+2. station_base_info 表中 longitude 字段存储的是纬度，latitude 字段存储的是经度，使用时注意字段对应关系；
+
+{error_feedback}
